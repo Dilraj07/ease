@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ease Style Blur Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --page: #f4f5f3;
+      --ink: #0b4a24;
+      --muted-ink: #265c3a;
+      --mint: #b9d9be;
+      --sky: #abc4cf;
+      --card: #fcfcfb;
+      --line: #d8dfd8;
+      --cta: #06481f;
+      --cta-hover: #053918;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Merriweather", serif;
+      background: radial-gradient(circle at 12% 8%, #ffffff 0%, var(--page) 45%, #eef2ed 100%);
+      color: var(--ink);
+    }
+
+    .site {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 26px 28px 44px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--ink);
+      position: relative;
+    }
+
+    .logo-mark::before {
+      content: "";
+      position: absolute;
+      top: 15px;
+      left: 10px;
+      width: 35px;
+      height: 24px;
+      border-top: 4px solid #d8e7d8;
+      border-radius: 50%;
+      transform: rotate(13deg);
+    }
+
+    .logo-text {
+      font-size: clamp(34px, 3.8vw, 54px);
+      line-height: 0.9;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 0.95fr 1.45fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .controls,
+    .preview-panel {
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .preview-panel {
+      background: var(--sky);
+      padding: clamp(24px, 3vw, 42px);
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: 18px;
+      min-height: 640px;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .upload-btn {
+      background: #eef3ef;
+      color: var(--ink);
+      border: 1px solid #d6ddd6;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: "Merriweather", serif;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .upload-btn:hover {
+      background: #f8fbf8;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(13, 66, 32, 0.15);
+    }
+
+    .upload-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 3px 8px rgba(13, 66, 32, 0.16);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .file-name {
+      font-family: "Merriweather", serif;
+      color: var(--muted-ink);
+      font-size: 14px;
+      max-width: 300px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .canvas-wrap {
+      background: #ebf1eb;
+      border-radius: 18px;
+      border: 1px solid #d4ded4;
+      padding: 14px;
+      min-height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 100%;
+      max-height: 520px;
+      border-radius: 14px;
+      background: #dfe8df;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--cta);
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: "Merriweather", serif;
+      font-size: 16px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--cta-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 9px 16px rgba(6, 72, 31, 0.24);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 4px 10px rgba(6, 72, 31, 0.2);
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: clamp(22px, 2.8vw, 36px);
+      box-shadow: 0 14px 28px rgba(30, 60, 34, 0.05);
+    }
+
+    .controls-head {
+      margin-bottom: 20px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .controls-head h1 {
+      margin: 0;
+      font-size: clamp(22px, 2.6vw, 34px);
+      line-height: 1.2;
+    }
+
+    .controls-head p {
+      margin: 0;
+      color: var(--muted-ink);
+      font-size: 13px;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .control-item {
+      background: #f7faf6;
+      border: 1px solid #e1e7e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .control-item label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      margin-bottom: 7px;
+    }
+
+    .value {
+      color: var(--muted-ink);
+      font-size: 13px;
+    }
+
+    .control-item input[type="range"],
+    .control-item input[type="color"] {
+      width: 100%;
+    }
+
+    .control-item input[type="range"] {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4a97e8 0%, #4a97e8 50%, #e0e2e5 50%, #e0e2e5 100%);
+      border: 1px solid #d5d8de;
+      outline: none;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .control-item input[type="range"]:hover {
+      box-shadow: 0 0 0 3px rgba(74, 151, 232, 0.14);
+    }
+
+    .control-item input[type="range"]:focus-visible {
+      box-shadow: 0 0 0 4px rgba(74, 151, 232, 0.25);
+    }
+
+    .control-item input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 6px solid #eef3f8;
+      background: #4a97e8;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(19, 71, 124, 0.25);
+      transition: transform 0.18s ease;
+      margin-top: -11px;
+    }
+
+    .control-item input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.04);
+    }
+
+    .control-item input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .control-item input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e0e2e5;
+      border: none;
+    }
+
+    .control-item input[type="range"]::-moz-range-progress {
+      height: 8px;
+      border-radius: 999px;
+      background: #4a97e8;
+    }
+
+    .control-item input[type="range"]::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 6px solid #eef3f8;
+      background: #4a97e8;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(19, 71, 124, 0.25);
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted-ink);
+      border-top: 1px dashed #d7e0d7;
+      padding-top: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-panel {
+        min-height: 480px;
+      }
+
+      .canvas-wrap {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .site {
+        padding: 16px 14px 26px;
+      }
+
+      .logo-mark {
+        width: 44px;
+        height: 44px;
+      }
+
+      .canvas-wrap {
+        min-height: 220px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="site">
+    <header class="nav">
+      <div class="logo">
+        <div class="logo-mark" aria-hidden="true"></div>
+        <div class="logo-text">ease</div>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <section class="controls">
+        <div class="controls-head">
+          <h1>Blur Controls</h1>
+          <p>Adjust sliders on the left, preview result on the right.</p>
+        </div>
+
+        <div class="control-grid">
+          <div class="control-item">
+            <label for="blur">Blur <span class="value" id="blurVal">18 px</span></label>
+            <input type="range" id="blur" min="0" max="40" value="18" />
+          </div>
+
+          <div class="control-item">
+            <label for="pixelate">Pixelation <span class="value" id="pixelVal">5</span></label>
+            <input type="range" id="pixelate" min="1" max="30" value="5" />
+          </div>
+
+          <div class="control-item">
+            <label for="brightness">Brightness <span class="value" id="brightVal">0.95</span></label>
+            <input type="range" id="brightness" min="50" max="150" value="95" />
+          </div>
+
+          <div class="control-item">
+            <label for="contrast">Contrast <span class="value" id="contrastVal">0.90</span></label>
+            <input type="range" id="contrast" min="50" max="150" value="90" />
+          </div>
+
+          <div class="control-item">
+            <label for="saturation">Saturation <span class="value" id="satVal">1.05</span></label>
+            <input type="range" id="saturation" min="0" max="200" value="105" />
+          </div>
+
+          <div class="control-item">
+            <label for="hue">Hue Rotate <span class="value" id="hueVal">0 deg</span></label>
+            <input type="range" id="hue" min="0" max="360" value="0" />
+          </div>
+
+          <div class="control-item">
+            <label for="tintColor">Tint Color</label>
+            <input type="color" id="tintColor" value="#4a90e2" />
+          </div>
+
+          <div class="control-item">
+            <label for="tintStrength">Tint Strength <span class="value" id="tintStrengthVal">0%</span></label>
+            <input type="range" id="tintStrength" min="0" max="100" value="0" />
+          </div>
+
+          <div class="control-item">
+            <label for="vignette">Vignette <span class="value" id="vignetteVal">15%</span></label>
+            <input type="range" id="vignette" min="0" max="100" value="15" />
+          </div>
+        </div>
+
+        <div class="hint">Tip: Start with blur 16-20 and pixelation 4-7.</div>
+      </section>
+
+      <section class="preview-panel">
+        <div class="upload-row">
+          <button id="uploadTrigger" class="upload-btn" type="button">Upload image</button>
+          <input type="file" id="upload" class="file-input" accept="image/*" />
+          <span id="fileName" class="file-name">No file selected</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="actions">
+          <button id="downloadBtn" type="button">Download PNG</button>
+          <button id="resetBtn" type="button">Reset</button>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <script>
+    const upload = document.getElementById("upload");
+    const blurSlider = document.getElementById("blur");
+    const pixelSlider = document.getElementById("pixelate");
+    const brightnessSlider = document.getElementById("brightness");
+    const contrastSlider = document.getElementById("contrast");
+    const saturationSlider = document.getElementById("saturation");
+    const hueSlider = document.getElementById("hue");
+    const tintColorInput = document.getElementById("tintColor");
+    const tintStrengthSlider = document.getElementById("tintStrength");
+    const vignetteSlider = document.getElementById("vignette");
+
+    const blurVal = document.getElementById("blurVal");
+    const pixelVal = document.getElementById("pixelVal");
+    const brightVal = document.getElementById("brightVal");
+    const contrastVal = document.getElementById("contrastVal");
+    const satVal = document.getElementById("satVal");
+    const hueVal = document.getElementById("hueVal");
+    const tintStrengthVal = document.getElementById("tintStrengthVal");
+    const vignetteVal = document.getElementById("vignetteVal");
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const downloadBtn = document.getElementById("downloadBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const uploadTrigger = document.getElementById("uploadTrigger");
+    const fileName = document.getElementById("fileName");
+    const rangeSliders = [
+      blurSlider,
+      pixelSlider,
+      brightnessSlider,
+      contrastSlider,
+      saturationSlider,
+      hueSlider,
+      tintStrengthSlider,
+      vignetteSlider
+    ];
+
+    let originalImage = null;
+
+    function paintSlider(slider) {
+      const min = Number(slider.min || 0);
+      const max = Number(slider.max || 100);
+      const val = Number(slider.value || 0);
+      const percent = ((val - min) / (max - min)) * 100;
+      slider.style.background = `linear-gradient(90deg, #4a97e8 0%, #4a97e8 ${percent}%, #e0e2e5 ${percent}%, #e0e2e5 100%)`;
+    }
+
+    function updateLabels() {
+      blurVal.textContent = `${blurSlider.value} px`;
+      pixelVal.textContent = pixelSlider.value;
+      brightVal.textContent = (brightnessSlider.value / 100).toFixed(2);
+      contrastVal.textContent = (contrastSlider.value / 100).toFixed(2);
+      satVal.textContent = (saturationSlider.value / 100).toFixed(2);
+      hueVal.textContent = `${hueSlider.value} deg`;
+      tintStrengthVal.textContent = `${tintStrengthSlider.value}%`;
+      vignetteVal.textContent = `${vignetteSlider.value}%`;
+      rangeSliders.forEach(paintSlider);
+    }
+
+    function applyTintOverlay() {
+      const tintStrength = Number(tintStrengthSlider.value) / 100;
+      if (tintStrength <= 0) return;
+
+      ctx.save();
+      ctx.globalAlpha = tintStrength;
+      ctx.fillStyle = tintColorInput.value;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function applyVignette() {
+      const strength = Number(vignetteSlider.value) / 100;
+      if (strength <= 0) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const gradient = ctx.createRadialGradient(
+        w / 2,
+        h / 2,
+        Math.min(w, h) * 0.2,
+        w / 2,
+        h / 2,
+        Math.max(w, h) * 0.7
+      );
+      gradient.addColorStop(0, "rgba(0,0,0,0)");
+      gradient.addColorStop(1, `rgba(0,0,0,${strength})`);
+
+      ctx.save();
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    function renderImage() {
+      if (!originalImage) return;
+
+      const blur = Number(blurSlider.value);
+      const pixelSize = Number(pixelSlider.value);
+      const brightness = Number(brightnessSlider.value) / 100;
+      const contrast = Number(contrastSlider.value) / 100;
+      const saturation = Number(saturationSlider.value) / 100;
+      const hue = Number(hueSlider.value);
+
+      canvas.width = originalImage.naturalWidth;
+      canvas.height = originalImage.naturalHeight;
+
+      const tempCanvas = document.createElement("canvas");
+      const tempCtx = tempCanvas.getContext("2d");
+
+      const smallW = Math.max(1, Math.floor(canvas.width / pixelSize));
+      const smallH = Math.max(1, Math.floor(canvas.height / pixelSize));
+
+      tempCanvas.width = smallW;
+      tempCanvas.height = smallH;
+
+      tempCtx.filter = `
+        blur(${blur}px)
+        brightness(${brightness})
+        contrast(${contrast})
+        saturate(${saturation})
+        hue-rotate(${hue}deg)
+      `;
+      tempCtx.drawImage(originalImage, 0, 0, smallW, smallH);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tempCanvas, 0, 0, smallW, smallH, 0, 0, canvas.width, canvas.height);
+
+      applyTintOverlay();
+      applyVignette();
+    }
+
+    upload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      fileName.textContent = file.name;
+
+      const img = new Image();
+      img.onload = () => {
+        originalImage = img;
+        renderImage();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    uploadTrigger.addEventListener("click", () => {
+      upload.click();
+    });
+
+    [
+      blurSlider,
+      pixelSlider,
+      brightnessSlider,
+      contrastSlider,
+      saturationSlider,
+      hueSlider,
+      tintColorInput,
+      tintStrengthSlider,
+      vignetteSlider
+    ].forEach((control) => {
+      control.addEventListener("input", () => {
+        updateLabels();
+        renderImage();
+      });
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!originalImage) return;
+      const link = document.createElement("a");
+      link.download = "blurred-challenge.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      blurSlider.value = 18;
+      pixelSlider.value = 5;
+      brightnessSlider.value = 95;
+      contrastSlider.value = 90;
+      saturationSlider.value = 105;
+      hueSlider.value = 0;
+      tintColorInput.value = "#4a90e2";
+      tintStrengthSlider.value = 0;
+      vignetteSlider.value = 15;
+      updateLabels();
+      renderImage();
+    });
+
+    updateLabels();
+  </script>
+</body>
+
+</html>
